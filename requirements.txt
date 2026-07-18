@@ -1,0 +1,15 @@
+diffusers>=0.30.0
+transformers>=4.44.0
+accelerate>=0.33.0
+torch>=2.3.0
+torchvision
+gradio>=4.40.0
+opencv-python-headless
+imageio[ffmpeg]
+imageio-ffmpeg
+controlnet-aux
+Pillow
+numpy
+sentencepiece
+safetensors
+huggingface_hub
