@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+temp.ipynb
+
+# Credentials — never commit the real .env
+.env
+
+# Generated video outputs
+output_*.mp4
+/tmp/
+
+# HuggingFace cache (if stored locally)
+.cache/
+hf_cache/
+
+# OS
+.DS_Store
+Thumbs.db

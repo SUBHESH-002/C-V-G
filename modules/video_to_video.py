@@ -39,14 +39,26 @@ def _make_control_image(frame: Image.Image, method: str):
 
     if method == "softedge":
         if "softedge" not in _detector_cache:
-            from controlnet_aux import PidiNetDetector
-            _detector_cache["softedge"] = PidiNetDetector.from_pretrained("lllyasviel/Annotators")
+            try:
+                from controlnet_aux import PidiNetDetector
+                _detector_cache["softedge"] = PidiNetDetector.from_pretrained("lllyasviel/Annotators")
+            except Exception as e:
+                raise RuntimeError(
+                    f"Failed to load SoftEdge detector (controlnet_aux): {e}. "
+                    "Ensure 'controlnet_aux' is installed and internet is available."
+                ) from e
         return _detector_cache["softedge"](frame)
 
     if method == "depth":
         if "depth" not in _detector_cache:
-            from controlnet_aux import MidasDetector
-            _detector_cache["depth"] = MidasDetector.from_pretrained("lllyasviel/Annotators")
+            try:
+                from controlnet_aux import MidasDetector
+                _detector_cache["depth"] = MidasDetector.from_pretrained("lllyasviel/Annotators")
+            except Exception as e:
+                raise RuntimeError(
+                    f"Failed to load Depth (MiDaS) detector (controlnet_aux): {e}. "
+                    "Ensure 'controlnet_aux' is installed and internet is available."
+                ) from e
         return _detector_cache["depth"](frame)
 
     raise ValueError(f"Unknown control method: {method}")

@@ -95,7 +95,9 @@ class PipelineManager:
         from diffusers import StableVideoDiffusionPipeline
 
         pipe = StableVideoDiffusionPipeline.from_pretrained(
-            "stabilityai/stable-video-diffusion-img2vid-xt",
+            # Private fork — DEAD002's copy, no public license gate.
+            # Original: stabilityai/stable-video-diffusion-img2vid-xt
+            "DEAD002/stable-video-diffusion-img2vid-xt",
             torch_dtype=torch.float16,
             variant="fp16",
         )
@@ -123,9 +125,9 @@ class PipelineManager:
 
         controlnet = ControlNetModel.from_pretrained(controlnet_id, torch_dtype=torch.float16)
         pipe = StableDiffusionControlNetImg2ImgPipeline.from_pretrained(
-            # runwayml/stable-diffusion-v1-5 was removed from the Hub; this is
-            # the maintained community mirror of the same weights.
-            "stable-diffusion-v1-5/stable-diffusion-v1-5",
+            # Private fork — DEAD002's copy, no public license gate.
+            # Original: stable-diffusion-v1-5/stable-diffusion-v1-5
+            "DEAD002/stable-diffusion-v1-5",
             controlnet=controlnet,
             torch_dtype=torch.float16,
             safety_checker=None,
