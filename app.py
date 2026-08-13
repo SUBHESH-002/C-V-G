@@ -354,81 +354,78 @@ with gr.Blocks(title="Cloud Video Generator") as demo:
 if __name__ == "__main__":
 
     # ── Detect runtime environment ────────────────────────────────────────────
-    _in_colab  = "google.colab"   in str(globals().get("__builtins__", ""))  \
-                 or os.path.exists("/content")
+    _in_colab  = os.path.exists("/content")
     _in_kaggle = os.path.exists("/kaggle")
     _on_space  = os.environ.get("SPACE_ID", "")  # set automatically by HF Spaces
 
-    # ── ngrok token (optional — needed only if Gradio share fails) ────────────
-    # Set NGROK_TOKEN env var to your free ngrok auth token.
-    # Get one at: https://dashboard.ngrok.com/get-started/your-authtoken
+    # ── ngrok token ───────────────────────────────────────────────────────────
+    # Get a free token at: https://dashboard.ngrok.com/get-started/your-authtoken
+    # Set it as:  os.environ["NGROK_TOKEN"] = "your_token"   before launching.
+    # ngrok is the MOST RELIABLE tunnel for Colab/Kaggle.
+    # Gradio share=True is used only as a last resort because its tunnel
+    # service can silently fail even when api.gradio.app responds to pings.
     _NGROK_TOKEN = os.environ.get("NGROK_TOKEN", "").strip()
 
-    def _launch():
-        """Try Gradio share → ngrok → plain local, in that order."""
-
-        if _on_space:
-            # HF Spaces: already has a public URL, share=True is unnecessary.
-            print("🚀 Launching on Hugging Face Spaces (no share link needed).")
-            demo.queue().launch(server_name="0.0.0.0", auth=_auth)
-            return
-
-        # ── Step 1: try Gradio's built-in share link ──────────────────────────
-        try:
-            import urllib.request
-            urllib.request.urlopen("https://api.gradio.app", timeout=5)
-            gradio_api_ok = True
-        except Exception:
-            gradio_api_ok = False
-
-        if gradio_api_ok:
-            print("🌐 Gradio share API reachable — launching with share=True ...")
-            demo.queue().launch(share=True, auth=_auth)
-            return
-
-        # ── Step 2: fall back to ngrok tunnel ─────────────────────────────────
-        print("⚠️  Gradio share API unreachable — trying ngrok tunnel ...")
+    def _try_ngrok(port: int) -> bool:
+        """Attempt to open an ngrok tunnel on port. Returns True on success."""
         try:
             from pyngrok import ngrok as _ngrok, conf as _ngrok_conf
+
             if _NGROK_TOKEN:
                 _ngrok.set_auth_token(_NGROK_TOKEN)
             elif not _ngrok_conf.get_default().auth_token:
                 print(
-                    "⚠️  NGROK_TOKEN not set. Tunnels created without an auth token\n"
-                    "   expire after 2 hours and allow only 1 concurrent connection.\n"
-                    "   Get a free token at: https://dashboard.ngrok.com/get-started/your-authtoken\n"
-                    "   Then set: os.environ['NGROK_TOKEN'] = 'your_token'"
+                    "⚠️  NGROK_TOKEN not set — tunnel will expire in 2 hrs "
+                    "and allows only 1 concurrent connection.\n"
+                    "   Get a free permanent token at: "
+                    "https://dashboard.ngrok.com/get-started/your-authtoken\n"
+                    "   Then add:  os.environ['NGROK_TOKEN'] = 'your_token'"
                 )
-            # Start Gradio on a fixed port, then punch a tunnel through
-            _port = 7860
-            _tunnel = _ngrok.connect(_port)
-            public_url = _tunnel.public_url
+
+            tunnel      = _ngrok.connect(port)
+            public_url  = tunnel.public_url
             print(f"\n{'='*60}")
             print(f"  🔗 Public URL (ngrok):  {public_url}")
             if _auth:
-                print(f"  👤 Username: {_AUTH_USER}")
-                print(f"  🔒 Password: (the one you set in APP_PASSWORD)")
+                print(f"  👤 Username : {_AUTH_USER}")
+                print(f"  🔒 Password : (the value you set in APP_PASSWORD)")
             print(f"{'='*60}\n")
-            demo.queue().launch(
-                server_name="0.0.0.0",
-                server_port=_port,
-                auth=_auth,
-                share=False,   # ngrok is the tunnel
-            )
+            return True
         except ImportError:
-            # ── Step 3: plain local server ────────────────────────────────────
-            print(
-                "\n❌ ngrok (pyngrok) is not installed.\n"
-                "   Install it to get a public URL:\n"
-                "     !pip install pyngrok\n"
-                "   Or set NGROK_TOKEN and re-run.\n"
-                "\n   Falling back to local server only (127.0.0.1:7860).\n"
-                "   This is only accessible inside the current machine.\n"
-            )
-            demo.queue().launch(
-                server_name="0.0.0.0",
-                auth=_auth,
-                share=False,
-            )
+            return False
+        except Exception as e:
+            print(f"⚠️  ngrok tunnel failed: {e}")
+            return False
+
+    def _launch():
+        _port = 7860
+
+        # ── HF Spaces ─────────────────────────────────────────────────────────
+        if _on_space:
+            print("🚀 Running on Hugging Face Spaces — no tunnel needed.")
+            demo.queue().launch(server_name="0.0.0.0", auth=_auth)
+            return
+
+        # ── Colab / Kaggle: ngrok FIRST, Gradio share as last resort ──────────
+        # NOTE: Gradio share=True can silently fail (tunnel dies without raising
+        # an exception) even when api.gradio.app returns HTTP 200. So we always
+        # try ngrok first — it is more reliable.
+        if _in_colab or _in_kaggle or _NGROK_TOKEN:
+            print("🔌 Notebook environment detected — starting ngrok tunnel ...")
+            ngrok_ok = _try_ngrok(_port)
+            if ngrok_ok:
+                demo.queue().launch(
+                    server_name="0.0.0.0",
+                    server_port=_port,
+                    auth=_auth,
+                    share=False,
+                )
+                return
+            # ngrok failed or not installed — fall through to Gradio share
+            print("⚠️  ngrok unavailable. Trying Gradio share=True as fallback ...")
+
+        # ── Gradio share (local dev or ngrok fallback) ────────────────────────
+        print("🌐 Launching with Gradio share=True ...")
+        demo.queue().launch(share=True, auth=_auth)
 
     _launch()
