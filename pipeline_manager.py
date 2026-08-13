@@ -60,21 +60,19 @@ class PipelineManager:
     # ---------- Diffusion pipelines ----------
 
     def get_text_to_video(self):
-        """ModelScope text-to-video: ~1.7B params, generates frames directly
-        from a text prompt. Small enough that CPU offload is a comfortable
-        safety margin rather than a strict requirement."""
+        """Wan 2.1 (1.3B) text-to-video: State-of-the-art cinematic quality.
+        Replaces the old ModelScope model. Fits in 16GB VRAM at FP16 with
+        model offloading enabled."""
         if self._active_name == "t2v":
             return self._active_pipe
         self._unload_active()
 
-        from diffusers import DiffusionPipeline, DPMSolverMultistepScheduler
+        from diffusers import WanPipeline
 
-        pipe = DiffusionPipeline.from_pretrained(
-            "damo-vilab/text-to-video-ms-1.7b",
+        pipe = WanPipeline.from_pretrained(
+            "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
             torch_dtype=torch.float16,
-            variant="fp16",
         )
-        pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
         pipe.enable_model_cpu_offload()
         pipe.enable_vae_slicing()
 

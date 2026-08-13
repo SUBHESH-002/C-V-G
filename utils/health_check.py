@@ -21,7 +21,7 @@ import torch
 #   🔵 PRIVATE FORK — DEAD002's own copy (HF_TOKEN required, no license gate)
 #   🟢 PUBLIC       — no token needed
 REQUIRED_MODELS = {
-    "Text→Video (public)       ": "damo-vilab/text-to-video-ms-1.7b",
+    "Text→Video (public)       ": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
     "Image→Video (private fork)": "DEAD002/stable-video-diffusion-img2vid-xt",
     "Video→Video (private fork)": "DEAD002/stable-diffusion-v1-5",
     "ControlNet (public)       ": "lllyasviel/control_v11p_sd15_softedge",

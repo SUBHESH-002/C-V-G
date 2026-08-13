@@ -12,11 +12,11 @@ from diffusers.utils import export_to_video
 def generate_text_to_video(
     manager,
     prompt,
-    negative_prompt="low quality, blurry, distorted, watermark",
-    num_frames=16,
-    num_inference_steps=25,
-    guidance_scale=9.0,
-    fps=8,
+    negative_prompt="",
+    num_frames=33,
+    num_inference_steps=50,
+    guidance_scale=5.0,
+    fps=16,
     output_path="output_t2v.mp4",
     seed=None,
 ):

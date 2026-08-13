@@ -64,7 +64,7 @@ else:
 #   🔵 DEAD002/stable-diffusion-v1-5              ← Video→Video tab
 #
 # Public repos (no token needed):
-#   🟢 damo-vilab/text-to-video-ms-1.7b           ← Text→Video
+#   🟢 Wan-AI/Wan2.1-T2V-1.3B-Diffusers           ← Text→Video
 #   🟢 lllyasviel/control_v11p_sd15_*             ← Video→Video ControlNet weights
 #   🟢 lllyasviel/Annotators                       ← Video→Video detectors
 #   🟢 Qwen/Qwen2.5-1.5B-Instruct                 ← Prompt optimizer LLM
@@ -243,9 +243,9 @@ with gr.Blocks(title="Cloud Video Generator") as demo:
                 )
                 t2v_use_llm = gr.Checkbox(label="Optimize long text with local LLM into a prompt")
                 with gr.Accordion("Advanced", open=False):
-                    t2v_frames = gr.Slider(8, 24, value=16, step=1, label="Frames")
-                    t2v_steps  = gr.Slider(10, 40, value=25, step=1, label="Inference steps")
-                    t2v_fps    = gr.Slider(4, 12, value=8,  step=1, label="Output FPS")
+                    t2v_frames = gr.Slider(9, 81, value=33, step=4, label="Frames")
+                    t2v_steps  = gr.Slider(20, 100, value=50, step=5, label="Inference steps")
+                    t2v_fps    = gr.Slider(8, 24, value=16,  step=1, label="Output FPS")
                     t2v_seed   = gr.Number(label="Seed (optional)", precision=0)
                 t2v_btn = gr.Button("Generate", variant="primary")
             with gr.Column():

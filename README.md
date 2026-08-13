@@ -14,7 +14,7 @@ memory at a time** to stay inside the 16 GB T4 ceiling.
 
 | Mode | What it does | Model (hosted on your account) |
 |---|---|---|
-| **Text → Video** | Generates frames directly from a text prompt | `damo-vilab/text-to-video-ms-1.7b` *(public)* |
+| **Text → Video** | Generates frames directly from a text prompt | `Wan-AI/Wan2.1-T2V-1.3B-Diffusers` *(public)* |
 | **Image → Video** | Treats your image as Frame 0 and animates it | `DEAD002/stable-video-diffusion-img2vid-xt` *(private fork)* |
 | **Long text → Prompt** | Compresses a long passage into a tight prompt | `Qwen/Qwen2.5-1.5B-Instruct` *(public)* — runs before Text→Video |
 | **Video → Video** | Extracts frames, restyles with ControlNet, re-stitches | `DEAD002/stable-diffusion-v1-5` + `lllyasviel/control_v11p_sd15_*` *(public)* |
