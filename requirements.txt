@@ -13,3 +13,4 @@ numpy
 sentencepiece
 safetensors
 huggingface_hub
+pyngrok

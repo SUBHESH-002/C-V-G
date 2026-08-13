@@ -115,10 +115,19 @@ os.environ["HF_TOKEN"]      = "hf_xxxxxxxxxxxxxxxxxxxx"   # your HF token
 os.environ["APP_USERNAME"]  = "admin"
 os.environ["APP_PASSWORD"]  = "your-secret-password"
 
+# ── ngrok token (needed if Gradio share link fails) ─────────────────────────
+# Get a free token at: https://dashboard.ngrok.com/get-started/your-authtoken
+# The app tries Gradio share first; if it fails it auto-falls back to ngrok.
+os.environ["NGROK_TOKEN"]   = "your_ngrok_authtoken_here"
+
 # ── Launch ─────────────────────────────────────────────────────────────────
 !python app.py
-# The last line printed will be a *.gradio.live public URL — open it in your browser.
-# Log in with the username/password you set above.
+# The app tries 3 methods in order:
+#   1. Gradio share link (*.gradio.live)  ← fastest, works when HF share API is up
+#   2. ngrok tunnel (*.ngrok-free.app)    ← fallback if Gradio share is down
+#   3. Local only (127.0.0.1:7860)        ← fallback if pyngrok not installed
+#
+# The public URL + login credentials are printed clearly to the cell output.
 ```
 
 3. After your session ends (save model cache to bucket so you don't re-download):
